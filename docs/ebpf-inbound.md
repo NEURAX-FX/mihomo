@@ -23,6 +23,9 @@ build needs no clang step; the backend is pure Go and builds with
 Required kernel features:
 
 - cgroup/sockaddr program types: connect4/connect6, sendmsg4/6, recvmsg4/6.
+- With the default `local.netns-filter: true`, `bpf_get_netns_cookie` for
+  cgroup socket-address programs and `SO_NETNS_COOKIE` are required (Linux
+  5.7+ or a vendor backport). Startup probes support rather than kernel version.
 - BPF maps: hash, lpm_trie, array, and prog_array as used by the loader.
 - cgroup inet sock release attach and `BPF_MAP_LOOKUP_AND_DELETE_ELEM` are
   optional; when either is missing the loader uses a compatibility path.
@@ -89,6 +92,7 @@ listeners:
       enable: true
       data-plane: cgroup      # cgroup (default) or tc
       cgroup-path: ""         # absolute cgroup v2 path; empty = auto-detect
+      netns-filter: true      # cgroup only; intercept sockets in Mihomo's netns
       dns-mode: hijack        # hijack (default), respect_policy, or off
       ipv6: true
       bypass-private-address: true
@@ -139,6 +143,27 @@ Field behavior:
   sockets connect()/sendmsg(); `tc` steers packets on the default interface.
 - `local.cgroup-path`: absolute cgroup v2 directory for the cgroup data plane;
   requires `data-plane=cgroup`. Empty means auto-detect.
+- `local.netns-filter`: defaults to `true` for local cgroup interception.
+  Only sockets in the network namespace where Mihomo prepares its listeners
+  are intercepted; TCP and UDP sockets in other namespaces pass unchanged,
+  before UID, DNS, fake-IP, or force-intercept rules. This includes connected
+  and unconnected UDP, IPv4, IPv6, and IPv4-mapped IPv6. Root cgroup attachment
+  otherwise also reaches descendant container cgroups: an ImmortalWrt or
+  Docker container cannot reach Mihomo's private `127.x.x.x` listener in the
+  host namespace, which previously caused TCP resets and broken UDP while
+  ICMP still worked. Containers using host networking share the host cookie
+  and retain local interception. Run Mihomo in the host netns to proxy host
+  sockets; the filter uses the listener's namespace, not `/proc/1/ns/net`.
+  The cookie is read from the actual listener sockets using `SO_NETNS_COOKIE`,
+  not from a namespace inode or a hard-coded value. Startup verifies that all
+  listeners share the same nonzero cookie. If either cookie facility is
+  unavailable, startup fails explicitly without installing unfiltered
+  interception hooks. `false` explicitly opts
+  into the legacy cgroup-wide scope on older kernels; use it only when all
+  selected sockets can reach the listeners in the same netns. It is ignored
+  by local TC and disabled local scopes. Shared-network TC interception
+  remains controlled by `shared.interface` and its existing policy, including
+  container traffic forwarded over those interfaces.
 - `local.dns-mode` / `shared.dns-mode`: `hijack` (default), `respect_policy`,
   or `off`. `hijack` force-rewrites port 53; `off` always passes 53.
 - `local.bypass-private-address`: private/groupcast/link-local destinations
