@@ -40,6 +40,7 @@ type Inbound struct {
 	localEnabled    bool
 	localDataPlane  string
 	cgroupPath      string
+	netnsFilter     bool
 	sharedEnabled   bool
 	sharedDataPlane string
 	enableTCP       bool
@@ -265,6 +266,7 @@ func New(ctx context.Context, options LC.EBPF, tunnel C.Tunnel, additions ...inb
 		localEnabled:        localEnabled,
 		localDataPlane:      localDataPlane,
 		cgroupPath:          cgroupPath,
+		netnsFilter:         selection.netnsFilter,
 		sharedEnabled:       sharedEnabled,
 		sharedDataPlane:     sharedDataPlane,
 		enableTCP:           enableTCP,
@@ -768,6 +770,7 @@ func (i *Inbound) takeCgroupBackend() *ECommon.CgroupBackend {
 func (i *Inbound) prepareCgroupBackend() error {
 	backendConfig := ECommon.CgroupConfig{
 		Path:         i.cgroupPath,
+		FilterNetns:  i.netnsFilter,
 		EnableTCP:    i.enableTCP,
 		EnableUDP:    i.enableUDP,
 		EnableIPv6:   i.cgroupIPv6Enabled(),
@@ -777,6 +780,13 @@ func (i *Inbound) prepareCgroupBackend() error {
 		UDPTimeout:   i.udpTimeout,
 		Policy:       i.compiledPolicy,
 		SelfBypass:   i.selfBypass,
+	}
+	if i.netnsFilter {
+		cookie, err := i.listeners.networkNamespaceCookie()
+		if err != nil {
+			return E.Cause(err, "initialize cgroup network namespace filter")
+		}
+		backendConfig.NetnsCookie = cookie
 	}
 	backend, err := ECommon.PrepareCgroup(backendConfig)
 	if err != nil {
