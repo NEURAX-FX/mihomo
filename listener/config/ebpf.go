@@ -18,6 +18,7 @@ type EBPFLocal struct {
 	Enable               *bool          `json:"enable" yaml:"enable" inbound:"enable,omitempty"`
 	DataPlane            string         `json:"data-plane" yaml:"data-plane" inbound:"data-plane,omitempty"`
 	CgroupPath           string         `json:"cgroup-path" yaml:"cgroup-path" inbound:"cgroup-path,omitempty"`
+	NetnsFilter          *bool          `json:"netns-filter" yaml:"netns-filter" inbound:"netns-filter,omitempty"`
 	DNSMode              string         `json:"dns-mode" yaml:"dns-mode" inbound:"dns-mode,omitempty"`
 	IPv6                 *bool          `json:"ipv6" yaml:"ipv6" inbound:"ipv6,omitempty"`
 	BypassPrivateAddress *bool          `json:"bypass-private-address" yaml:"bypass-private-address" inbound:"bypass-private-address,omitempty"`

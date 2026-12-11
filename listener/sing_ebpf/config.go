@@ -347,6 +347,7 @@ type normalizedDataPlanes struct {
 	localEnabled    bool
 	localDataPlane  string
 	cgroupPath      string
+	netnsFilter     bool
 	sharedEnabled   bool
 	sharedDataPlane string
 }
@@ -376,7 +377,11 @@ func normalizeDataPlanes(options LC.EBPF) (normalizedDataPlanes, error) {
 			return normalizedDataPlanes{}, err
 		}
 	}
-	return normalizedDataPlanes{localEnabled: localEnabled, localDataPlane: localDataPlane, cgroupPath: cgroupPath, sharedEnabled: sharedEnabled, sharedDataPlane: sharedDataPlane}, nil
+	return normalizedDataPlanes{
+		localEnabled: localEnabled, localDataPlane: localDataPlane, cgroupPath: cgroupPath,
+		netnsFilter:   localEnabled && localDataPlane == localDataPlaneCgroup && enabledByDefault(options.Local.NetnsFilter),
+		sharedEnabled: sharedEnabled, sharedDataPlane: sharedDataPlane,
+	}, nil
 }
 
 func normalizeSharedDataPlane(options LC.EBPFShared) (string, error) {

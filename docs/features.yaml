@@ -65,6 +65,7 @@ listeners:
     local:                    # 本机拦截
       enable: true
       data-plane: cgroup      # cgroup（默认）/ tc
+      netns-filter: true      # 默认仅拦截监听器所在 netns；其它 netns 放行
       dns-mode: hijack        # hijack（默认）/ respect_policy / off
       ipv6: true
       bypass-private-address: true
@@ -136,4 +137,7 @@ rules:
 #   其它流量；二者各自的内核旁路互不干扰。
 # - Windows 上 TUN 旁路需要管理员权限（改写路由表 + wintun）。
 # - eBPF inbound 需要 with_ebpf 构建标签（见 docs/ebpf-inbound.md 的 Build 一节）。
+# - cgroup 的 netns-filter 默认开启，要求内核支持 bpf_get_netns_cookie 和
+#   SO_NETNS_COOKIE（Linux 5.7+ 或厂商回补）。旧内核在确保 cgroup 中的 socket
+#   均可访问监听器时，可显式设为 false 使用原有 cgroup 范围。
 # - Tailscale 出站需要 with_gvisor 构建标签（见 docs/tailscale-inbound.md）。
