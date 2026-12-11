@@ -93,6 +93,9 @@ listeners:
       data-plane: cgroup      # cgroup (default) or tc
       cgroup-path: ""         # absolute cgroup v2 path; empty = auto-detect
       netns-filter: true      # cgroup only; intercept sockets in Mihomo's netns
+      bypass-mark:            # cgroup only; list of {mark, mask} objects (or "mark[/mask]")
+        - mark: 0x80000
+          mask: 0xff0000
       dns-mode: hijack        # hijack (default), respect_policy, or off
       ipv6: true
       bypass-private-address: true
@@ -164,6 +167,16 @@ Field behavior:
   by local TC and disabled local scopes. Shared-network TC interception
   remains controlled by `shared.interface` and its existing policy, including
   container traffic forwarded over those interfaces.
+- `local.bypass-mark`: cgroup-only list of socket fwmark bypass rules. Each
+  entry can be a `{mark, mask}` object (for example `{mark: 0x80000, mask: 0xff0000}`;
+  omitting `mask` matches all 32 bits) or a compact `mark` / `mark/mask` scalar
+  (decimal, `0x` hex, or octal uint32). In cgroup `connect`/`sendmsg` hooks,
+  sockets whose `SO_MARK` satisfies `(mark & mask) == value` bypass
+  interception before all regular Action Policy rules (including
+  `bypass-exclude`, fake-IP, DNS hijack, and UID selectors), without affecting
+  `recvmsg` address restoration. Requires `bpf_getsockopt(SOL_SOCKET, SO_MARK)`
+  for cgroup socket-address programs (Linux 5.8+ or a backport). For example,
+  `mark: 0x80000` with `mask: 0xff0000` bypasses Tailscale-marked sockets.
 - `local.dns-mode` / `shared.dns-mode`: `hijack` (default), `respect_policy`,
   `respect_bypass`, or `off`. Every mode except `off` intercepts port 53 into
   the core's DNS pipeline and does so before bypass CIDRs, so a

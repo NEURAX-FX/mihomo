@@ -287,6 +287,44 @@ func parsePortRanges(name string, ports []uint16, ranges []string) ([]PortRange,
 	return merged, nil
 }
 
+// parseBypassMarks validates and deduplicates socket fwmark bypass entries.
+// Entries without an explicit mask match the full 32-bit mark (0xffffffff).
+func parseBypassMarks(name string, values []LC.EBPFBypassMark) ([]ECommon.MarkMatch, error) {
+	if len(values) == 0 {
+		return nil, nil
+	}
+	result := make([]ECommon.MarkMatch, 0, len(values))
+	seen := make(map[ECommon.MarkMatch]struct{}, len(values))
+	for _, entry := range values {
+		if entry.Mark == nil {
+			return nil, E.New("invalid ", name, ": missing mark")
+		}
+		mask := uint32(0xffffffff)
+		if entry.Mask != nil {
+			mask = *entry.Mask
+		}
+		rule := ECommon.MarkMatch{
+			Mark: *entry.Mark,
+			Mask: mask,
+		}
+		if rule.Mask == 0 {
+			return nil, E.New("invalid ", name, " (zero mask): ", entry.String())
+		}
+		if rule.Mark&^rule.Mask != 0 {
+			return nil, E.New("invalid ", name, " (mark has bits outside mask): ", entry.String())
+		}
+		if _, exists := seen[rule]; exists {
+			continue
+		}
+		seen[rule] = struct{}{}
+		result = append(result, rule)
+	}
+	if len(result) > ECommon.MaxCgroupBypassMarks {
+		return nil, E.New(name, " exceeds maximum entries (", ECommon.MaxCgroupBypassMarks, "): ", len(result))
+	}
+	return result, nil
+}
+
 // normalizeBypassExclude masks and validates the bypass-exclude prefixes that
 // are force-intercepted ahead of any bypass decision. The backend compiles
 // every force-intercept prefix into an LPM trie, so any number of IPv4/IPv6
@@ -405,6 +443,9 @@ func normalizeLocalDataPlane(options LC.EBPFLocal) (string, string, error) {
 	}
 	if dataPlane != localDataPlaneCgroup && options.CgroupPath != "" {
 		return "", "", E.New("local.cgroup_path requires local.data_plane=cgroup")
+	}
+	if dataPlane != localDataPlaneCgroup && len(options.BypassMark) > 0 {
+		return "", "", E.New("local.bypass-mark requires local.data-plane=cgroup")
 	}
 	if options.CgroupPath == "" {
 		return dataPlane, "", nil

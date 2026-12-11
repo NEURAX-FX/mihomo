@@ -41,6 +41,7 @@ type Inbound struct {
 	localDataPlane  string
 	cgroupPath      string
 	netnsFilter     bool
+	localBypassMark []ECommon.MarkMatch
 	sharedEnabled   bool
 	sharedDataPlane string
 	enableTCP       bool
@@ -222,6 +223,12 @@ func New(ctx context.Context, options LC.EBPF, tunnel C.Tunnel, additions ...inb
 			return nil, err
 		}
 	}
+	var localBypassMark []ECommon.MarkMatch
+	if localEnabled {
+		if localBypassMark, err = parseBypassMarks("local.bypass-mark", options.Local.BypassMark); err != nil {
+			return nil, err
+		}
+	}
 	if sharedEnabled {
 		if sharedBypassPort, err = parsePortRanges("shared.bypass_port", options.Shared.BypassPort, options.Shared.BypassPortRange); err != nil {
 			return nil, err
@@ -271,6 +278,7 @@ func New(ctx context.Context, options LC.EBPF, tunnel C.Tunnel, additions ...inb
 		localDataPlane:      localDataPlane,
 		cgroupPath:          cgroupPath,
 		netnsFilter:         selection.netnsFilter,
+		localBypassMark:     localBypassMark,
 		sharedEnabled:       sharedEnabled,
 		sharedDataPlane:     sharedDataPlane,
 		enableTCP:           enableTCP,
@@ -788,6 +796,7 @@ func (i *Inbound) prepareCgroupBackend() error {
 	backendConfig := ECommon.CgroupConfig{
 		Path:         i.cgroupPath,
 		FilterNetns:  i.netnsFilter,
+		BypassMarks:  i.localBypassMark,
 		EnableTCP:    i.enableTCP,
 		EnableUDP:    i.enableUDP,
 		EnableIPv6:   i.cgroupIPv6Enabled(),

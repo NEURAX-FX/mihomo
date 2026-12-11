@@ -66,6 +66,9 @@ listeners:
       enable: true
       data-plane: cgroup      # cgroup（默认）/ tc
       netns-filter: true      # 默认仅拦截监听器所在 netns；其它 netns 放行
+      bypass-mark:            # cgroup 专用 fwmark 旁路，支持 {mark, mask} 对象或 "mark/mask"
+        - mark: 0x80000
+          mask: 0xff0000
       dns-mode: hijack        # hijack（默认）/ respect_policy / off
       ipv6: true
       bypass-private-address: true

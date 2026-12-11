@@ -1,5 +1,5 @@
-github.com/NEURAX-FX/sing-ebpf v0.1.0-alpha.13.0.20261211174910-c61952934cbb h1:EOlhhnf4dwz8qv3N8ua4GlWZUDjtM68lY/6t6f7lPVw=
-github.com/NEURAX-FX/sing-ebpf v0.1.0-alpha.13.0.20261211174910-c61952934cbb/go.mod h1:l/FQfpupExa7nKbEwhdjDyYXqpNliU7zW19WnZEmz6M=
+github.com/NEURAX-FX/sing-ebpf v0.1.0-alpha.13.0.20261211200904-99bb78f7e1b3 h1:DMC8phts8mg/qOwQ/bfP3djbt7zMWPgsuMapD90mqCc=
+github.com/NEURAX-FX/sing-ebpf v0.1.0-alpha.13.0.20261211200904-99bb78f7e1b3/go.mod h1:l/FQfpupExa7nKbEwhdjDyYXqpNliU7zW19WnZEmz6M=
 github.com/RyuaNerin/go-krypto v1.3.0 h1:smavTzSMAx8iuVlGb4pEwl9MD2qicqMzuXR2QWp2/Pg=
 github.com/RyuaNerin/go-krypto v1.3.0/go.mod h1:9R9TU936laAIqAmjcHo/LsaXYOZlymudOAxjaBf62UM=
 github.com/RyuaNerin/testingutil v0.1.0 h1:IYT6JL57RV3U2ml3dLHZsVtPOP6yNK7WUVdzzlpNrss=
