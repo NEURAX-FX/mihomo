@@ -67,7 +67,7 @@ require (
 
 require (
 	github.com/cilium/ebpf v0.22.1-0.20261119135504-862b60f0fc93 // indirect
-	github.com/sagernet/sing v0.9.7-0.20261125122036-9b11dbe28a7d // indirect
+	github.com/sagernet/sing v0.9.7-0.20261206004715-de294b3b5cc2 // indirect
 )
 
 // lastest version compatible with golang1.20
@@ -155,3 +155,5 @@ require (
 
 // for https://github.com/golang/protobuf/issues/1704
 replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20260306035419-7ceee0674686
+
+replace github.com/CHIZI-0618/sing-ebpf => github.com/NEURAX-FX/sing-ebpf v0.1.0-alpha.13.0.20261211174910-c61952934cbb
