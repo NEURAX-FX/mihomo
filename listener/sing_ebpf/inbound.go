@@ -900,7 +900,7 @@ func (i *Inbound) sharedRewriteDataPlane() sharedKernelRuntime {
 
 func (i *Inbound) sharedRewriteRetryOutcome() tcSharedRewriteOutcome {
 	if shared := i.sharedRewriteInstance(); shared != nil {
-		if dataPlane := shared.dataPlaneInstance(); dataPlane != nil && dataPlane.RequiresRebuild() {
+		if dataPlane := shared.dataPlaneInstance(); dataPlane != nil && dataPlane.State().RequiresRebuild {
 			return tcSharedRewriteUnrecoverable
 		}
 	}

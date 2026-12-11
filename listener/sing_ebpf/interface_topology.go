@@ -41,7 +41,29 @@ func (i *Inbound) tcAttachmentDescriptions() []string {
 	if i.tcDataPlane == nil {
 		return nil
 	}
-	return i.tcDataPlane.AttachmentDescriptions()
+	diagnostics := i.tcDataPlane.AttachmentDiagnostics()
+	descriptions := make([]string, 0, len(diagnostics))
+	for _, attachment := range diagnostics {
+		descriptions = append(
+			descriptions,
+			attachment.InterfaceName+"("+attachment.Role+","+attachment.Framing+","+attachment.Mechanism+")",
+		)
+	}
+	slices.Sort(descriptions)
+	return descriptions
+}
+
+func sharedAttachmentDescriptions(dataPlane sharedKernelRuntime) []string {
+	if dataPlane == nil {
+		return nil
+	}
+	diagnostics := dataPlane.AttachmentDiagnostics()
+	descriptions := make([]string, 0, len(diagnostics))
+	for _, attachment := range diagnostics {
+		descriptions = append(descriptions, attachment.InterfaceName+"("+attachment.Mechanism+")")
+	}
+	slices.Sort(descriptions)
+	return descriptions
 }
 
 func (i *Inbound) repairTCInfrastructure() (bool, error) {

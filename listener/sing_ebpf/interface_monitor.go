@@ -575,14 +575,14 @@ func (i *Inbound) updateTCInterfaces(ctx context.Context) (outcome tcUpdateOutco
 	}
 	sharedDataPlane := i.sharedRewriteDataPlane()
 	if sharedDataPlane != nil {
-		previous := sharedDataPlane.AttachmentDescriptions()
+		previous := sharedAttachmentDescriptions(sharedDataPlane)
 		if err = sharedDataPlane.Reconcile(sharedInterfaces, hostAddresses); err != nil {
 			i.counters.sharedReconcileFailures.Add(1)
 			i.interfaceWarnings.reconcile.warn(i.logWarn, "refresh shared packet-rewrite interfaces: ", err)
 			outcome.sharedRewrite = i.sharedRewriteRetryOutcome()
 		} else {
 			outcome.sharedRewrite = tcSharedRewriteSettled
-			if attachments := sharedDataPlane.AttachmentDescriptions(); !slices.Equal(previous, attachments) {
+			if attachments := sharedAttachmentDescriptions(sharedDataPlane); !slices.Equal(previous, attachments) {
 				log.Debugln("eBPF shared packet-rewrite attachments updated: attachments=[%s]", strings.Join(attachments, ", "))
 			}
 		}
